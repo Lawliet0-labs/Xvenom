@@ -467,4 +467,4 @@ MIT, see [LICENSE](LICENSE).
   <sub>Made for bug bounty hunters by <a href="https://github.com/Lawliet0-labs">lawliet</a>.
   If xvenom helps you land a bug, leave a ⭐</sub>
 </p>
->>>>>>> 7cfa81b (Add project files)
+

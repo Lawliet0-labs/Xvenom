@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Xvenom
 =======
 <p align="center">

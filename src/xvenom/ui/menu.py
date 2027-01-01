@@ -166,18 +166,54 @@ def _typer_errors() -> tuple[type[Exception], tuple[type[BaseException], ...]]:
     return base, (typer.Abort, typer.Exit, SystemExit)
 
 
-def run_command(text: str) -> None:
-    from xvenom.cli import app
-
+def _command_tokens(text: str) -> list[str]:
+    """Parse exactly as run_command does so history filtering cannot disagree with execution."""
     posix = os.name != "nt"
-    try:
-        tokens = shlex.split(text, posix=posix)
-    except ValueError as e:
-        raise UserError(f"could not parse the command: {e}") from e
+    tokens = shlex.split(text, posix=posix)
     if not posix:
         tokens = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'" else t for t in tokens]
     if tokens and tokens[0].lower() == "xvenom":
         tokens = tokens[1:]
+    return tokens
+
+
+def _safe_for_history(text: str) -> bool:
+    """Keep useful command history without persisting inputs that can contain credentials."""
+    try:
+        tokens = _command_tokens(text)
+    except ValueError:
+        return False
+    if not tokens:
+        return False
+    command = tokens[0].lower()
+    if command == "scan" or (command == "program" and len(tokens) > 1 and tokens[1].lower() == "create"):
+        return False
+    secret_options = {"-H", "--header", "-c", "--cookie", "--proxy"}
+    for token in tokens:
+        option = token.split("=", 1)[0]
+        low = token.lower()
+        if option in secret_options or (token.startswith("-H") and token != "-H"):
+            return False
+        if low.startswith(("authorization:", "proxy-authorization:", "cookie:")) or "://" in token:
+            return False
+    return True
+
+
+class _CommandHistory(FileHistory):
+    """File history that deliberately omits secret-bearing commands."""
+
+    def store_string(self, string: str) -> None:
+        if _safe_for_history(string):
+            super().store_string(string)
+
+
+def run_command(text: str) -> None:
+    from xvenom.cli import app
+
+    try:
+        tokens = _command_tokens(text)
+    except ValueError as e:
+        raise UserError(f"could not parse the command: {e}") from e
     if not tokens:
         show_menu()
         return
@@ -194,8 +230,8 @@ def run_command(text: str) -> None:
 
 class Menu:
     def __init__(self) -> None:
-        hist = config.home() / "history"
-        self.session: PromptSession = PromptSession(history=FileHistory(str(hist)), completer=_CmdCompleter(),
+        hist = config.history_path()
+        self.session: PromptSession = PromptSession(history=_CommandHistory(str(hist)), completer=_CmdCompleter(),
                                                     bottom_toolbar=_Toolbar(), style=STYLE,
                                                     complete_while_typing=False, reserve_space_for_menu=4)
         self.plain: PromptSession = PromptSession(style=STYLE)

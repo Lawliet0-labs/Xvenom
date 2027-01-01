@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -10,28 +11,77 @@ import yaml
 from pydantic import BaseModel, Field
 
 
-def home() -> Path:
-    p = Path(os.environ.get("XVENOM_HOME") or (Path.home() / ".xvenom"))
-    p.mkdir(parents=True, exist_ok=True)
+def _private_dir(p: Path) -> Path:
+    """Create or repair an application directory, rejecting unsafe POSIX ownership."""
+    p.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name == "nt":
+        return p  # Windows directories inherit the user's ACL; chmod cannot tighten it.
+    entry = os.lstat(p)
+    if not stat.S_ISDIR(entry.st_mode) or entry.st_uid != os.geteuid():
+        raise PermissionError(f"xvenom state directory is not owned by the current user: {p}")
+    os.chmod(p, 0o700)
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(p, flags)
+    except OSError as e:
+        raise PermissionError(f"cannot safely open xvenom state directory {p}: {e}") from e
+    try:
+        current = os.fstat(fd)
+        if not stat.S_ISDIR(current.st_mode) or current.st_uid != os.geteuid():
+            raise PermissionError(f"xvenom state directory is not owned by the current user: {p}")
+        os.fchmod(fd, 0o700)
+        if stat.S_IMODE(os.fstat(fd).st_mode) != 0o700:
+            raise PermissionError(f"could not make xvenom state directory owner-only: {p}")
+    finally:
+        os.close(fd)
     return p
 
 
+def home() -> Path:
+    p = Path(os.environ.get("XVENOM_HOME") or (Path.home() / ".xvenom"))
+    return _private_dir(p)
+
+
 def jobs_dir() -> Path:
-    d = home() / "jobs"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    return _private_dir(home() / "jobs")
 
 
 def programs_dir() -> Path:
-    d = home() / "programs"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    return _private_dir(home() / "programs")
 
 
 def payloads_dir() -> Path:
-    d = home() / "payloads"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    return _private_dir(home() / "payloads")
+
+
+def history_path() -> Path:
+    """Create or repair the command-history file before prompt_toolkit can open it."""
+    p = home() / "history"
+    if os.name == "nt":
+        p.touch(mode=0o600, exist_ok=True)
+        _restrict(p)
+        return p
+    try:
+        entry = os.lstat(p)
+    except FileNotFoundError:
+        pass
+    else:
+        if not stat.S_ISREG(entry.st_mode) or entry.st_uid != os.geteuid():
+            raise PermissionError(f"xvenom history is not a regular file owned by the current user: {p}")
+        os.chmod(p, 0o600)
+    flags = (os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+             | getattr(os, "O_NONBLOCK", 0))
+    fd = os.open(p, flags, 0o600)
+    try:
+        current = os.fstat(fd)
+        if not stat.S_ISREG(current.st_mode) or current.st_uid != os.geteuid():
+            raise PermissionError(f"xvenom history is not a regular file owned by the current user: {p}")
+        os.fchmod(fd, 0o600)
+        if stat.S_IMODE(os.fstat(fd).st_mode) != 0o600:
+            raise PermissionError(f"could not make xvenom history owner-only: {p}")
+    finally:
+        os.close(fd)
+    return p
 
 
 class Program(BaseModel):

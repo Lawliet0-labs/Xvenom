@@ -1,0 +1,6 @@
+# One rule per line. '!' excludes. Wildcards: *.example.com matches every subdomain.
+# A rule can be a host, host:port, or a URL prefix with '*'.
+*.example.com
+example.com
+!admin.example.com
+!https://example.com/logout*

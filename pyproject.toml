@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xvenom"
+version = "0.1.4"
+description = "Browser-confirmed XSS assessment CLI for bug bounty hunters"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "lawliet" }]
+keywords = ["xss", "security", "bug-bounty", "scanner", "playwright"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+dependencies = [
+  "httpx>=0.27",
+  "playwright>=1.49",  # 1.49: install --only-shell
+  "typer>=0.12",
+  "rich>=13.7",
+  "pydantic>=2.6",
+  "prompt_toolkit>=3.0.40",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "mypy>=1.10", "types-PyYAML"]
+
+[project.urls]
+Author = "https://github.com/Lawliet0-labs"
+LinkedIn = "https://www.linkedin.com/in/ashwnthh"
+
+[project.scripts]
+xvenom = "xvenom.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+xvenom = ["data/*.yml", "data/payloads/*.txt"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "UP042"]  # str+Enum kept: values are compared as strings
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["browser: needs Playwright Chromium (slow)"]

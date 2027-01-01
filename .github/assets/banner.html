@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>xvenom README banner</title>
+<!-- Source of banner-dark.png / banner-light.png. Re-render: python .github/assets/render_banner.py
+     Open this file with ?theme=light to see the light version in a browser. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&family=JetBrains+Mono:wght@400;500;700;800&display=block">
+<style>
+  .dark {
+    --bg: #060907; --edge: rgba(255,255,255,.08); --edge-top: rgba(255,255,255,.07);
+    --glow-a: rgba(108,226,72,.135); --glow-b: rgba(34,197,94,.12);
+    --dot: rgba(255,255,255,.075);
+    --eyebrow: #a3e635; --title: #f4f4f5; --sub: #a1a1aa; --hl: #4ade80;
+    --pill-bg: rgba(255,255,255,.035); --pill-edge: rgba(255,255,255,.1); --pill-fg: #d4d4d8; --pill-dot: #84cc16;
+    --g0: #effdd4; --g1: #d9f99d; --g2: #a3e635; --g3: #22c55e; --g4: #16a34a; --g5: #166534;
+    --mark-glow: drop-shadow(0 0 30px rgba(132,204,22,.32));
+    --shine: .5;
+    --term-shadow: 0 40px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .light {
+    --bg: #fafbf5; --edge: rgba(0,0,0,.08); --edge-top: rgba(255,255,255,0);
+    --glow-a: rgba(190,242,100,.5); --glow-b: rgba(74,222,128,.18);
+    --dot: rgba(30,50,30,.11);
+    --eyebrow: #4d7c0f; --title: #0b0f0c; --sub: #52525b; --hl: #15803d;
+    --pill-bg: rgba(255,255,255,.8); --pill-edge: rgba(0,0,0,.09); --pill-fg: #3f3f46; --pill-dot: #65a30d;
+    --g0: #bef264; --g1: #a3e635; --g2: #65a30d; --g3: #16a34a; --g4: #15803d; --g5: #14532d;
+    --mark-glow: drop-shadow(0 12px 22px rgba(77,124,15,.22));
+    --shine: .55;
+    --term-shadow: 0 34px 70px rgba(25,55,25,.3), 0 0 0 1px rgba(0,0,0,.14);
+  }
+
+  html, body { margin: 0; background: transparent; }
+  .banner {
+    position: relative; width: 1280px; height: 500px; overflow: hidden; border-radius: 28px;
+    background: var(--bg); font-family: Inter, sans-serif; font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  .banner::after {          /* hairline edge, drawn above everything */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--edge-top);
+  }
+  .glow { position: absolute; inset: 0;
+    background:
+      radial-gradient(560px 360px at 21% 40%, var(--glow-a), transparent 70%),
+      radial-gradient(640px 420px at 92% 105%, var(--glow-b), transparent 70%); }
+  .dots { position: absolute; inset: 0;
+    background-image: radial-gradient(var(--dot) 1.1px, transparent 1.3px); background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(820px 480px at 30% 45%, #000 20%, transparent 80%); }
+
+  /* ---------- left: identity ---------- */
+  .left { position: absolute; left: 76px; top: 64px; width: 590px; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--eyebrow);
+    font: 700 12.5px/1 "JetBrains Mono", monospace; letter-spacing: .22em; text-transform: uppercase; }
+  .eyebrow svg { width: 11px; height: 15px; }
+  #mark { display: block; width: 600px; height: 200px; margin: 6px 0 0 -8px; overflow: visible; filter: var(--mark-glow); }
+  #mark text { font-family: Inter; font-weight: 800; }
+  .title { margin: 0; color: var(--title); font: 700 35px/1.12 Inter; letter-spacing: -.02em; }
+  .sub { margin: 12px 0 0; max-width: 470px; color: var(--sub); font: 450 17px/1.55 Inter; letter-spacing: -.005em; }
+  .sub b { color: var(--hl); font: 700 15px/1 "JetBrains Mono", monospace; letter-spacing: 0; }
+  .pills { display: flex; gap: 9px; margin-top: 24px; }
+  .pill { display: flex; align-items: center; gap: 8px; padding: 9px 13px 9px 11px; border-radius: 999px;
+    background: var(--pill-bg); box-shadow: inset 0 0 0 1px var(--pill-edge); color: var(--pill-fg);
+    font: 500 12.5px/1 "JetBrains Mono", monospace; white-space: nowrap; }
+  .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--pill-dot);
+    box-shadow: 0 0 8px var(--pill-dot); }
+
+  /* ---------- right: terminal (bleeds off the edge) ---------- */
+  .term { position: absolute; left: 706px; top: 96px; width: 720px; height: 312px; border-radius: 14px;
+    overflow: hidden; background: linear-gradient(180deg, #141816 0%, #0b0e0c 100%); box-shadow: var(--term-shadow); }
+  .term::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 30%); }
+  .bar { position: relative; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 15px;
+    background: rgba(255,255,255,.025); border-bottom: 1px solid rgba(255,255,255,.06); }
+  .bar span { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+  .bar .t { position: absolute; left: 0; width: 574px; text-align: center; color: #8b8f8d;
+    font: 500 12.5px/1 Inter; letter-spacing: -.005em; }
+  pre { margin: 0; padding: 15px 20px; color: #e5e7eb; white-space: pre;
+    font: 400 13.2px/1.66 "JetBrains Mono", monospace; font-variant-ligatures: none; }
+  .kl { color: #4ade80; } .ku { color: #60a5fa; font-weight: 700; } .kp { color: #f4f4f5; font-weight: 700; }
+  .ks { color: #60a5fa; font-weight: 700; }
+  .ok { color: #22c55e; } .okb { color: #22c55e; font-weight: 700; } .bad { color: #ef4444; font-weight: 700; }
+  .dim { color: #6b7280; } .mut { color: #9ca3af; } .acc { color: #22d3ee; } .str { color: #fde68a; }
+  .cur { display: inline-block; width: 8px; height: 15px; margin-left: 2px; vertical-align: -3px; background: #a3e635; }
+</style>
+</head>
+<body>
+<div class="banner" id="banner">
+  <div class="glow"></div>
+  <div class="dots"></div>
+
+  <div class="left">
+    <div class="eyebrow">
+      <svg viewBox="0 0 11 15"><path d="M5.5 0C6.4 3 11 6.6 11 9.5A5.5 5.5 0 0 1 0 9.5C0 6.6 4.6 3 5.5 0Z" fill="currentColor"/></svg>
+      Open-source XSS scanner
+    </div>
+    <svg id="mark" viewBox="0 0 600 200" aria-label="xvenom">
+      <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0"></linearGradient></defs>
+      <g id="ink" fill="url(#g)"><text id="word" x="0">xvenom</text></g>
+      <g id="shine"></g>
+    </svg>
+    <p class="title">Reflected XSS, proven in Chromium.</p>
+    <p class="sub">Reports <b>VULNERABLE</b> only when headless Chromium fires the exact payload xvenom sent.</p>
+    <div class="pills">
+      <span class="pill"><i></i>Chromium-confirmed</span>
+      <span class="pill"><i></i>Live results</span>
+      <span class="pill"><i></i>Scope-checked</span>
+      <span class="pill"><i></i>MIT</span>
+    </div>
+  </div>
+
+  <div class="term">
+    <div class="bar">
+      <span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span>
+      <div class="t">lawliet@kali: ~</div>
+    </div>
+<pre><span class="kl">┌──(</span><span class="ku">lawliet㉿kali</span><span class="kl">)-[</span><span class="kp">~</span><span class="kl">]</span>
+<span class="kl">└─</span><span class="ks">$</span> xvenom scan <span class="str">"https://shop.test/search?q=1"</span>
+<span class="dim">[</span><span class="okb">+</span><span class="dim">]</span> <span class="dim">14:02:11</span>  <span class="okb">VULNERABLE     </span> https://shop.test/search?q=1  <span class="acc">‹q›</span>
+      <span class="ok">↳ </span><span class="mut">link     </span><span class="okb">https://shop.test/search?q=%3Csvg%20onload%3Dalert(7041)%3E</span>
+        <span class="mut">payload  </span><span class="ok">&lt;svg onload=alert(7041)&gt;</span>
+<span class="dim">[</span><span class="bad">-</span><span class="dim">]</span> <span class="dim">14:02:12</span>  <span class="bad">NOT VULNERABLE </span> https://shop.test/item?id=3  <span class="acc">‹id›</span>
+<span class="dim">[</span><span class="okb">+</span><span class="dim">]</span> <span class="dim">14:02:15</span>  <span class="okb">VULNERABLE     </span> <span class="mut">POST </span>https://shop.test/comment  <span class="acc">‹text›</span>
+      <span class="ok">↳ </span><span class="mut">request  </span><span class="okb">POST https://shop.test/comment</span>
+        <span class="mut">payload  </span><span class="ok">"&gt;&lt;img src=x onerror=alert(7042)&gt;</span>
+        <span class="mut">PoC page </span><span class="ok">~/.xvenom/jobs/a91c/evidence/a91c-2/poc.html</span>
+  <span class="dim">b background · c cancel</span><span class="cur"></span></pre>
+  </div>
+</div>
+
+<script>
+const theme = new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark";
+document.getElementById("banner").classList.add(theme);
+
+const FS = 158, LS = -3, BASE = 100, WORD = "xvenom";
+// Drips hang from real ink: [letter index, which bottom run (-1 = last), length, falling droplet?]
+const DRIPS = [[1, 0, 58, true], [3, -1, 38, false], [5, -1, 26, false]];
+
+function css(name) { return getComputedStyle(document.getElementById("banner")).getPropertyValue(name).trim(); }
+
+function bottomRuns() {
+  // Draw the word on a canvas with the same font and read the row just above the baseline,
+  // so each drip starts exactly on a stem or point of the letter.
+  const cv = document.createElement("canvas"); cv.width = 700; cv.height = 220;
+  const c = cv.getContext("2d");
+  c.font = `800 ${FS}px Inter`; c.letterSpacing = `${LS}px`; c.fillText(WORD, 0, BASE);
+  const px = c.getImageData(0, BASE - 3, cv.width, 1).data, runs = [];
+  for (let x = 0, s = -1; x <= cv.width; x++) {
+    const on = x < cv.width && px[x * 4 + 3] > 150;
+    if (on && s < 0) s = x; if (!on && s >= 0) { runs.push([s, x]); s = -1; }
+  }
+  const edges = [...Array(WORD.length + 1).keys()].map(i => c.measureText(WORD.slice(0, i)).width);
+  return i => runs.filter(([a, b]) => (a + b) / 2 >= edges[i] && (a + b) / 2 < edges[i + 1]);
+}
+
+function dripGeom(a, b) {
+  const top = Math.min(b - a, 32), w1 = Math.max(10, top * .64), w2 = Math.max(9, top * .56);
+  return { cx: (a + b) / 2, top, w1, w2, r: w2 / 2 * 1.14 };
+}
+
+function dripPath(a, b, len) {
+  // Stem bottom -> concave fillet -> finger that tapers a little -> round cap slightly wider than
+  // the stream (no pinched waist), the classic dripping-paint shape.
+  const { cx, top, w1, w2, r } = dripGeom(a, b);
+  const L = cx - top / 2, R = cx + top / 2, y = BASE, end = BASE + len;
+  const s1 = w1 / 2, s2 = w2 / 2, yA = y + 9, yB = Math.max(yA + 2, end - r * 1.5), d = yB - yA;
+  const kR = R - (R - (cx + s1)) * .6, kL = L + ((cx - s1) - L) * .6;
+  return `M${L},${y - 7} L${R},${y - 7} L${R},${y}
+    C${kR},${y + 1} ${cx + s1},${y + 3} ${cx + s1},${yA}
+    C${cx + s1},${yA + d * .6} ${cx + s2},${yB - d * .2} ${cx + s2},${yB}
+    C${cx + s2},${end - r * 1.15} ${cx + r},${end - r * 1.3} ${cx + r},${end - r}
+    A${r},${r} 0 0 1 ${cx - r},${end - r}
+    C${cx - r},${end - r * 1.3} ${cx - s2},${end - r * 1.15} ${cx - s2},${yB}
+    C${cx - s2},${yB - d * .2} ${cx - s1},${yA + d * .6} ${cx - s1},${yA}
+    C${cx - s1},${y + 3} ${kL},${y + 1} ${L},${y} Z`;
+}
+
+function drop(cx, cy, r) {   // teardrop pointing up, bottom centre at (cx, cy)
+  const y = cy - r;
+  return `M${cx},${y - r * 1.5} C${cx + r * .35},${y - r * .8} ${cx + r},${y - r * .45} ${cx + r},${y}
+    A${r},${r} 0 0 1 ${cx - r},${y} C${cx - r},${y - r * .45} ${cx - r * .35},${y - r * .8} ${cx},${y - r * 1.5} Z`;
+}
+
+function buildMark() {
+  const NS = "http://www.w3.org/2000/svg";
+  const word = document.getElementById("word");
+  word.setAttribute("y", BASE); word.setAttribute("font-size", FS); word.setAttribute("letter-spacing", LS);
+  const xh = FS * .546, y1 = BASE - xh - 2, y2 = BASE + 78;
+  const g = document.getElementById("g"); g.setAttribute("y1", y1); g.setAttribute("y2", y2);
+  const at = y => ((y - y1) / (y2 - y1)).toFixed(3);
+  [[y1, "--g0"], [BASE - xh * .72, "--g1"], [BASE - xh * .38, "--g2"], [BASE, "--g3"], [BASE + 30, "--g4"], [y2, "--g5"]]
+    .forEach(([y, v]) => { const s = document.createElementNS(NS, "stop"); s.setAttribute("offset", at(y));
+      s.setAttribute("stop-color", css(v)); g.appendChild(s); });
+
+  const runsOf = bottomRuns(), ink = document.getElementById("ink"), shine = document.getElementById("shine");
+  const add = (parent, d, fill) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d);
+    if (fill) p.setAttribute("fill", fill); parent.appendChild(p); return p; };
+  const white = `rgba(255,255,255,${css("--shine")})`;
+  for (const [li, pick, len, falling] of DRIPS) {
+    const runs = runsOf(li); if (!runs.length) continue;
+    const [a, b] = runs.at(pick), { cx, r } = dripGeom(a, b);
+    add(ink, dripPath(a, b, len));
+    const e = document.createElementNS(NS, "ellipse");   // glossy highlight on the bulb
+    Object.entries({ cx: cx - r * .36, cy: BASE + len - r * 1.2, rx: r * .24, ry: r * .4, fill: white })
+      .forEach(([k, v]) => e.setAttribute(k, v)); shine.appendChild(e);
+    if (falling) {
+      const rr = r * .8, bottom = BASE + len + 11 + rr * 2.5;
+      add(ink, drop(cx, bottom, rr));
+      const h = document.createElementNS(NS, "ellipse");
+      Object.entries({ cx: cx - rr * .35, cy: bottom - rr * 1.15, rx: rr * .22, ry: rr * .36, fill: white })
+        .forEach(([k, v]) => h.setAttribute(k, v)); shine.appendChild(h);
+    }
+  }
+}
+
+(async () => {
+  await Promise.all(["800 158px Inter", "700 35px Inter", "450 17px Inter", "400 13px 'JetBrains Mono'",
+                     "700 13px 'JetBrains Mono'"].map(f => document.fonts.load(f)));
+  await document.fonts.ready;
+  window.fontsOK = document.fonts.check("800 158px Inter") && document.fonts.check("400 13px 'JetBrains Mono'");
+  buildMark();
+  window.bannerReady = true;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+include:
+  - "*.example.com"
+  - "api.example.com:8443"
+exclude:
+  - "status.example.com"
+  - "https://shop.example.com/account/delete*"

@@ -1,0 +1,11 @@
+# Custom test cases in the built-in schema. {{XSS}} expands to alert(<token>), {{TOKEN}} to the token alone.
+# A payload without {{XSS}} or {{TOKEN}} is instrumented automatically when it calls
+# alert/confirm/prompt/print; otherwise it can reach PAYLOAD INTACT at most, never CONFIRMED.
+test_cases:
+  - id: T-ATTR-DQ-001
+    contexts: [attr-dq]
+    payload: '" autofocus onfocus={{XSS}} x="'
+    proves: a double-quoted attribute can be closed and an event handler added
+  - id: T-HTML-001
+    contexts: [html, rcdata]
+    payload: '<details open ontoggle={{XSS}}>'
